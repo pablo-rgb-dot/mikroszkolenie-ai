@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI w pracy: mikroszkolenie dla zespołu</title>
+<meta name="description" content="Wnioski ze szkolenia o pracy z Claude, skillami, MCP i RAG oraz feedback uczestników. Mikroszkolenie dla zespołu.">
+<style>
+:root{
+  --ink:#14213d; --ink2:#2b3a5c; --paper:#f6f2ea; --card:#fffdf8; --line:#e3dccd;
+  --accent:#e4572e; --accent2:#1b998b; --warn:#c98a00; --muted:#6b7488;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+body{overflow:hidden}
+.deck{position:fixed;inset:0;display:flex;flex-direction:column}
+.stage{flex:1;position:relative;min-height:0}
+section.slide{position:absolute;inset:0;background:var(--paper);overflow-y:auto;
+  padding:clamp(20px,4.2vw,64px) clamp(20px,6vw,96px) 84px;
+  opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .35s,transform .35s,visibility .35s}
+section.slide.active{opacity:1;visibility:visible;transform:none}
+section.slide.past{transform:translateX(-24px)}
+.inner{max-width:1100px;margin:0 auto}
+.kicker{font-size:clamp(11px,1.1vw,14px);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,6vw,76px)}
+h2{font-size:clamp(26px,3.6vw,46px)}
+h3{font-size:clamp(16px,1.7vw,21px);margin:0 0 6px}
+p,li{font-size:clamp(15px,1.55vw,20px);line-height:1.5}
+p{margin:0 0 .8em}
+.lead{font-size:clamp(17px,2vw,26px);color:var(--ink2);max-width:46em}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card p,.card li{font-size:clamp(14px,1.35vw,17px)}
+.card.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card.dark p,.card.dark li{color:#e6e9f2}
+.card.good{border-left:6px solid var(--accent2)}
+.card.bad{border-left:6px solid var(--accent)}
+.card.warn{border-left:6px solid var(--warn)}
+.num{font-family:Georgia,serif;font-size:clamp(30px,4vw,54px);color:var(--accent);line-height:1}
+ul{padding-left:1.1em;margin:.3em 0}
+li{margin:.25em 0}
+.quote{border-left:5px solid var(--accent);padding:6px 0 6px 18px;font-family:Georgia,serif;font-size:clamp(20px,2.6vw,34px);line-height:1.25;margin:18px 0;max-width:30em}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;margin-right:6px}
+.pill.o{background:var(--accent)} .pill.g{background:var(--accent2)} .pill.y{background:var(--warn)}
+@media(max-width:700px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:clamp(13px,1.3vw,17px);vertical-align:top}
+th{background:var(--ink);color:#fff;font-weight:600}
+tr:last-child td{border-bottom:0}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+dt{font-weight:700;color:var(--accent);font-size:clamp(14px,1.4vw,18px)}
+dd{margin:0;font-size:clamp(14px,1.4vw,18px);line-height:1.45}
+.say{margin-top:16px;padding:12px 16px;border-radius:var(--radius);background:#fff3e8;border:1px dashed var(--accent);display:none}
+.say b{color:var(--accent)}
+body.notes .say{display:block}
+.say p{font-size:clamp(14px,1.3vw,17px);margin:0}
+/* bottom bar */
+.bar{height:56px;background:var(--ink);color:#cfd6e6;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px}
+.bar button{background:transparent;border:1px solid #4a5b82;color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+.bar button:hover{background:#243357}
+.bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prog{flex:1;height:4px;background:#2b3a5c;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{margin-left:auto;display:none}
+@media(min-width:900px){.hint{display:inline}}
+.cover{min-height:100%;display:flex;align-items:center}
+.cover h1{max-width:12em}
+.foot{font-size:13px;color:var(--muted);margin-top:22px}
+@media print{
+  body{overflow:visible;background:#fff}.deck{position:static;display:block}.bar{display:none}
+  section.slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always;min-height:100vh}
+  .say{display:block}
+}
+@media (prefers-reduced-motion:reduce){section.slide{transition:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide" data-title="Start">
+<div class="inner cover"><div>
+  <p class="kicker">Mikroszkolenie dla zespołu · ok. 30 minut</p>
+  <h1>AI w pracy: co zabrać ze szkolenia i jak to wytłumaczyć innym</h1>
+  <p class="lead">Wnioski z nagrania, feedback z rundy przed przerwą i gotowy plan, jak zacząć w zespole od przyszłego tygodnia.</p>
+  <p class="foot">Źródło: transkrypcje obu części szkolenia oraz runda feedbacku uczestników. Klawisze: ← → przełączają slajdy, <b>N</b> pokazuje podpowiedzi „co powiedzieć”, <b>P</b> drukuje całość.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „Byliśmy na szkoleniu z AI. Nie będę streszczać go godzina po godzinie. Pokażę pięć rzeczy, które realnie zmieniają pracę, trzy pułapki i co proponuję zrobić u nas.”</p></div>
+</div></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="Najważniejsze">
+<div class="inner">
+  <p class="kicker">W jednym slajdzie</p>
+  <h2>Pięć wniosków, które warto zapamiętać</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3>Zmieniamy nawyk, nie narzędzie</h3><p>Instrukcje się zmieniają co kilka miesięcy. Nawyk „oddaję AI to, co robi lepiej” zostaje.</p></div>
+    <div class="card"><div class="num">2</div><h3>Przewagą są nasze dane</h3><p>To, czego nie ma w internecie: nagrania, dokumenty, know-how firmy. Trzeba je zbierać i mieć pod kontrolą.</p></div>
+    <div class="card"><div class="num">3</div><h3>Od ogółu do szczegółu</h3><p>Zacznij od szerokiej analizy, potem zawężaj. Zbudować i poprawić jest dziś taniej niż długo planować.</p></div>
+    <div class="card"><div class="num">4</div><h3>Odpowiedzialność zostaje u człowieka</h3><p>AI nie odpowiada za skasowaną bazę ani błędny raport. Kupuje się weryfikację i zaangażowanie.</p></div>
+    <div class="card"><div class="num">5</div><h3>Powtarzalność daje skill</h3><p>Dobry wynik zapisujemy jako skill, żeby nie tłumaczyć tego samego od zera i dostawać podobne rezultaty.</p></div>
+    <div class="card dark"><h3>Jedno zdanie na windę</h3><p>„Daj AI dostęp do swojej wiedzy, ograniczaj mu uprawnienia, sprawdzaj wyniki i zapisuj to, co działa.”</p></div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Jeśli zapamiętacie tylko jedno zdanie, to niech będzie to z ostatniej kafelki.”</p></div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="Słowniczek">
+<div class="inner">
+  <p class="kicker">Zanim ruszymy dalej</p>
+  <h2>Słowniczek: sześć skrótów, które blokowały uczestników</h2>
+  <p class="lead">W feedbacku najczęściej wracało jedno: nowe słownictwo (RAG, MCP, skille) utrudniało nadążanie. Zaczynamy więc od prostych definicji.</p>
+  <div class="card"><dl>
+    <dt>Prompt</dt><dd>Polecenie dla AI napisane zwykłym językiem. Nie musi być idealne, można dopytać i poprawiać.</dd>
+    <dt>Agent</dt><dd>AI, które samo wykonuje kroki (klika, czyta pliki, pisze kod), a nie tylko odpowiada tekstem.</dd>
+    <dt>Skill</dt><dd>Zapisana instrukcja, reguły i zasoby, które AI wywołuje na żądanie. Dzięki temu nie dajemy za każdym razem tych samych wskazówek.</dd>
+    <dt>MCP</dt><dd>Standardowe „gniazdko”, którym Claude łączy się z zewnętrznym systemem lub bazą danych (np. z firmową bazą wiedzy).</dd>
+    <dt>RAG</dt><dd>Warstwa pomiędzy modelem AI a Waszymi dokumentami. Dzieli dokumenty na małe fragmenty, wyszukuje właściwe i pokazuje, z jakich źródeł skorzystano.</dd>
+    <dt>Repozytorium</dt><dd>Miejsce (np. na GitHubie), gdzie trzyma się kod i materiały razem z historią zmian.</dd>
+  </dl></div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Jeśli ktoś usłyszy skrót, którego nie zna, niech od razu zapyta. To nie jest wstyd, na szkoleniu to był najczęstszy problem.”</p></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="Mapa narzędzi">
+<div class="inner">
+  <p class="kicker">Gdzie co robić</p>
+  <h2>Trzy sposoby pracy z Claude: kiedy który</h2>
+  <table>
+    <tr><th>Sposób</th><th>Do czego</th><th>Co widzi</th><th>Uwaga</th></tr>
+    <tr><td><b>Czat</b> (aplikacja, telefon)</td><td>Rozmowa, pisanie, analiza wgranych plików, pomysły, głosowe polecenia</td><td>To, co mu wgrasz lub podłączysz</td><td>Najprostszy start. Wielu uczestników znało tylko ten tryb.</td></tr>
+    <tr><td><b>Claude w przeglądarce</b> (rozszerzenie Chrome)</td><td>Pobieranie danych ze stron do Excela, obsługa systemu, którego nie znasz (CRM, ERP, dziennik elektroniczny)</td><td>Karty, które mu wskażesz. Widzi stronę jak człowiek.</td><td>Sesja nie jest trwałym logowaniem: po zamknięciu kart dostęp znika.</td></tr>
+    <tr><td><b>Claude Code</b> (kodowanie, terminal, GitHub)</td><td>Budowanie aplikacji i stron, polecenia w terminalu (np. porządkowanie kart, zdjęć, plików)</td><td>Kod i pliki. W środowisku chmurowym tylko dozwolone domeny.</td><td>Szybki efekt (strona w kilka minut), ale potrzebne konta i uprawnienia.</td></tr>
+  </table>
+  <p class="foot">Wersja korporacyjna Claude bywa ograniczona (np. brak przejmowania pulpitu). Wtedy wskazówka z szkolenia: wczytaj karty do jednej grupy w Chrome i pracuj przez przeglądarkę.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „Zacznijcie od czatu. Przeglądarka i Code to kolejne stopnie. Nie trzeba ich wszystkich znać od razu.”</p></div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Własne dane">
+<div class="inner">
+  <p class="kicker">Zasada 1</p>
+  <h2>Nagrywaj i buduj własną bazę wiedzy</h2>
+  <div class="quote">Wyjątkowość jest w tym, czego internet nie zindeksował.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Dlaczego</h3>
+      <ul>
+        <li>Modele uczą się na tych samych miliardach dokumentów, więc każdy dostaje podobne odpowiedzi. Przewagę dają dane, które ma tylko firma.</li>
+        <li>Prelegent powołał się na badania Deloitte: ok. 60% wiedzy odchodzi z firmy razem z człowiekiem (dane sprzed kilku lat, podane z pamięci, warto zweryfikować przed cytowaniem).</li>
+        <li>Przykład z szkolenia: doświadczeni inżynierowie przechodzą na emeryturę, a nagrania z nimi i stara dokumentacja pozwalają młodszym zrozumieć instalacje.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Jak zacząć u nas</h3>
+      <ul>
+        <li>Nagrywaj spotkania i rozmowy (dyktafon w telefonie wystarczy).</li>
+        <li>Trzymaj transkrypcje w jednym, uporządkowanym miejscu.</li>
+        <li>Zamiast czytać notatki, pytaj: „jak zmieniała się decyzja o produkcie w ostatnim miesiącu?”.</li>
+        <li>Najpierw materiały niewrażliwe. Zasady RODO i firmowe reguły stosujemy od pierwszego dnia.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Pytanie nie brzmi, czy AI nas zastąpi, tylko czy nasza wiedza zostanie w firmie, gdy ktoś odejdzie.”</p></div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="Od ogółu do szczegółu">
+<div class="inner">
+  <p class="kicker">Zasada 2</p>
+  <h2>Pytaj szeroko, potem zawężaj</h2>
+  <div class="grid g2">
+    <div class="card bad"><span class="pill o">Stare podejście</span><h3>Najpierw dokładna instrukcja</h3><p>AI zrobi dokładnie to, co napiszesz, i nie wpadnie na pomysły spoza instrukcji.</p></div>
+    <div class="card good"><span class="pill g">Nowe podejście</span><h3>Najpierw widok z lotu ptaka</h3><p>Dajesz dużo danych i ogólne polecenie, dostajesz szeroką analizę, a potem zawężasz do tego, co ważne.</p></div>
+  </div>
+  <h3 style="margin-top:22px">Przykłady pokazane na szkoleniu</h3>
+  <div class="grid g3">
+    <div class="card"><b>611 otwartych kart</b><p>Zamiast ręcznego sprzątania: prośba o analizę, raport w HTML i plik, dzięki któremu karty można przywrócić w Chrome.</p></div>
+    <div class="card"><b>Tysiąc zdjęć z remontu</b><p>Uporządkowanie według kryteriów, bez godzin klikania.</p></div>
+    <div class="card"><b>System, którego nie znasz</b><p>Otwórz go w przeglądarce, poproś Claude o wyjaśnienie, jak coś zrobić. Prelegent szacował oszczędność na 30–40 minut dziennie.</p></div>
+  </div>
+  <p class="foot">Zastrzeżenie z szkolenia: do prawdziwych produktów i systemów nadal potrzebny jest plan, żeby móc odtworzyć, co AI zrobiło. Szybkie budowanie dotyczy eksperymentów i analiz.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „Wcześniej: planuj, potem buduj. Teraz: zbuduj szybko pierwszą wersję, zobacz, czy pasuje, popraw. Ale gdy chodzi o coś ważnego, plan nadal musi być.”</p></div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="Odpowiedzialność">
+<div class="inner">
+  <p class="kicker">Zasada 3</p>
+  <h2>Odpowiedzialności AI nie przejmie</h2>
+  <div class="quote">Kupuje się odpowiedzialność, a nie umiejętności.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Co zostaje po stronie człowieka</h3>
+      <ul>
+        <li><b>Weryfikacja i ewaluacja</b> wyników.</li>
+        <li><b>Odpowiedzialność</b> za skutki: skasowane dane, błędna oferta, wyciek.</li>
+        <li><b>Zaangażowanie</b>. AI robi to, co chcesz, nie dostarcza motywacji ani dyscypliny.</li>
+        <li><b>Rozmowa z ludźmi</b>: komunikacja, storytelling, prezentowanie.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Dwa zdania do zapamiętania</h3>
+      <p>„Nie ufaj AI, ale jeśli chcesz z niego korzystać, musisz zostać jego asystentem.”</p>
+      <p class="muted">Czyli: sprawdzaj wyniki, ale nie ograniczaj się do tego, co sam już umiesz robić. AI jest po to, by robić także to, czego do tej pory nie robiłeś.</p>
+    </div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Jeśli przez nasze działanie firma straci dostęp do danych, nikogo nie obchodzi, że pracowaliśmy szybciej. Dlatego pierwsze testy robimy z uprawnieniami tylko do odczytu.”</p></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="Bezpieczeństwo">
+<div class="inner">
+  <p class="kicker">Pułapki</p>
+  <h2>Bezpieczna praca z agentem: pięć zasad</h2>
+  <div class="grid g2">
+    <div class="card good"><h3>1. Najpierw „tylko czytaj”</h3><p>W poleceniu napisz, że ma niczego nie zmieniać. Dla ważnych systemów użyj konta tylko do odczytu, wtedy nawet pomyłka nic nie zmieni.</p></div>
+    <div class="card good"><h3>2. Osobne konto dla agenta</h3><p>Prelegent założył Claude’owi odrębny adres w domenie firmy. W logach widać wtedy, co zrobił agent, a co człowiek.</p></div>
+    <div class="card good"><h3>3. Sesja przeglądarki jest tymczasowa</h3><p>Po zamknięciu kart dostęp znika. Agent nie dostaje stałej władzy.</p></div>
+    <div class="card warn"><h3>4. Hasła nie wklejamy do rozmowy</h3><p>Na szkoleniu było to pokazane jako demo na testowym serwerze („robię coś, czego nie wolno robić”). U nas: zmienne środowiskowe lub menedżer sekretów, nigdy prawdziwe hasła w czacie.</p></div>
+    <div class="card warn"><h3>5. Pilnuj, z jakiego konta korzystasz</h3><p>Z feedbacku: Claude użył prywatnego dysku zamiast firmowego. Przed każdym ćwiczeniem sprawdź, jakie konto i jaki folder są podłączone.</p></div>
+    <div class="card bad"><h3>Wspólny poziom dostępu</h3><p>Jeśli firma nie daje narzędzi, ludzie wynoszą dane do domu. Prelegent nazwał to patologią i radził wyrównywać dostęp do AI w całym zespole.</p></div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Nie bójmy się, ale zachowajmy higienę: tylko odczyt, osobne konta, żadnych haseł w czacie i uwaga na to, co podłączone.”</p></div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="Skille">
+<div class="inner">
+  <p class="kicker">Powtarzalność</p>
+  <h2>Skill: zapisz raz, używaj wiele razy</h2>
+  <p class="lead">Uczestnicy opisali skill własnymi słowami jako zestaw instrukcji, reguł i zasobów wywoływany na żądanie. Po to, żeby nie wydawać za każdym razem tej samej instrukcji.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Przykłady z grupy i z szkolenia</h3>
+      <ul>
+        <li>Skill pilnujący standardów UX i animacji przy projektowaniu stron.</li>
+        <li>Skill do analizy chaotycznych dokumentów: zachowuje strukturę, cytaty i główne wnioski.</li>
+        <li>Rutyna: cykliczne e-maile z nowym pomysłem lub skillem dla zespołu.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Jak go zrobić w trzech krokach</h3>
+      <ol>
+        <li>Wykonaj zadanie raz do końca i oceń wynik.</li>
+        <li>Poproś Claude: „zapisz ten proces jako skill”. Można to zrobić głosem.</li>
+        <li>Przetestuj skill na innych danych i popraw.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="foot">Zadanie z szkolenia: analiza 22 dokumentów, prezentacja z cytatami i źródłami, skill do powtórzenia analizy na innej bazie oraz trzy cykliczne e-maile z wnioskami.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „Skill to jak przepis kuchenny. Raz zapisany, daje podobny efekt za każdym razem, nawet jeśli gotuje ktoś inny.”</p></div>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="MCP i RAG">
+<div class="inner">
+  <p class="kicker">Własna baza wiedzy</p>
+  <h2>MCP i RAG: Claude z folderem czy z biblioteką</h2>
+  <table>
+    <tr><th></th><th>Claude z podpiętymi plikami</th><th>RAG (własna baza)</th></tr>
+    <tr><td><b>Dla kogo</b></td><td>Jedna osoba, własny projekt</td><td>Zespół lub firma na tych samych dokumentach</td></tr>
+    <tr><td><b>Ile dokumentów</b></td><td>Dobrze działa przy kilkunastu</td><td>Skalowalne, różne typy plików: PDF, audio, wideo, JSON</td></tr>
+    <tr><td><b>Źródła</b></td><td>Trzeba poprosić o cytaty</td><td>Widać liczbę przeszukanych dokumentów, użyte źródła i fragmenty</td></tr>
+    <tr><td><b>Kontrola</b></td><td>Zależna od dostawcy</td><td>Uprawnienia do „małych jezior danych” (np. kadry tylko dla HR), koszty pytań, wybór modelu</td></tr>
+    <tr><td><b>Model</b></td><td>Claude</td><td>Dowolny model, także otwarty, uruchomiony u siebie</td></tr>
+  </table>
+  <p style="margin-top:14px">W RAG mamy trzy tryby odpowiedzi: szybki (mało dokładny), pogłębiona analiza (2–15 minut) i agent, który sam decyduje o krokach. <b>MCP</b> pozwala połączyć taką bazę z Claude, żeby np. zrobić z niej prezentację.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „RAG to bibliotekarz między AI a naszymi dokumentami. Pokazuje, skąd wziął informację, i pilnuje, kto do jakiego regału ma dostęp.”</p></div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="Co zaobserwowaliśmy">
+<div class="inner">
+  <p class="kicker">Z ćwiczeń na żywo</p>
+  <h2>Czego nauczyło nas samo ćwiczenie</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">9 z 22</div><h3>dokumentów zindeksowanych</h3><p>Serwer został przeciążony przez wiele równoczesnych logowań, indeksowanie nie dokończyło się na czas.</p></div>
+    <div class="card good"><h3>Claude nie zmyślał</h3><p>W prezentacjach zaznaczył, że nie wszystkie dokumenty są zindeksowane. Dobry przykład uczciwości wyniku, a zarazem przypomnienie, żeby czytać takie zastrzeżenia.</p></div>
+    <div class="card"><h3>Porównanie 1:1</h3><p>Ta sama baza przeanalizowana przez Claude bez MCP i z MCP. W RAG da się prześledzić ścieżkę wyszukiwania i zauważyć, na którym pliku agent się potknął (np. bardzo duży plik, dziwny Excel).</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px"><h3>Wniosek praktyczny</h3><p>Zanim zaufasz wynikowi, sprawdź: ile dokumentów faktycznie przeczytano, z których plików pochodzi informacja i czy cytat zgadza się z oryginałem.</p></div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Najcenniejsza lekcja: AI przyznało, że nie wszystko przeczytało. Tej uczciwości musimy też wymagać od siebie.”</p></div>
+</div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="Feedback">
+<div class="inner">
+  <p class="kicker">Runda przed przerwą</p>
+  <h2>Co powiedzieli uczestnicy</h2>
+  <div class="grid g2">
+    <div class="card good">
+      <span class="pill g">Co działało</span>
+      <ul>
+        <li>Szkolenie poszerza horyzonty i pokazuje kierunek rozwoju.</li>
+        <li>Merytorycznie bardzo dobrze, ciekawe przykłady automatyzacji codziennych procesów.</li>
+        <li>Budowanie własnego MCP było wciągające.</li>
+        <li>Dla osób znających tylko czat przykłady „otwierają głowę”.</li>
+        <li>Pierwsze użycie konektorów poszło sprawnie.</li>
+      </ul>
+    </div>
+    <div class="card bad">
+      <span class="pill o">Co przeszkadzało</span>
+      <ul>
+        <li><b>Słownictwo i skróty</b> (RAG, MCP), nowicjusze szukali ich w wyszukiwarce w trakcie zajęć.</li>
+        <li><b>Problemy techniczne:</b> uprawnienia IT, konta, kontrola rodzicielska, brak dostępu do dysku, tokeny API, sekrety.</li>
+        <li><b>Tempo:</b> za szybko, trudno dzielić uwagę między słuchanie a ćwiczenie.</li>
+        <li><b>Brak planu ramowego</b>: „co robimy w tym momencie”.</li>
+        <li>E-mail przygotowawczy był ogólny i brakowało listy wymaganych dostępów.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card warn" style="margin-top:16px"><h3>Spór, który warto zauważyć</h3><p>Część osób chciała jednego wspólnego ćwiczenia (te same zadania, te same problemy, wspólne rozwiązywanie). Inni zwracali uwagę, że indywidualne konta i prywatne konektory nie da się ujednolicić. Kompromis zaproponowany w trakcie: najpierw jedno wspólne ćwiczenie, potem własne projekty.</p></div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Zebrałem uczciwie także to, co nie wyszło. Dzięki temu nasze mikroszkolenie unika tych samych błędów.”</p></div>
+</div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="Lekcje do prowadzenia">
+<div class="inner">
+  <p class="kicker">Z feedbacku do działania</p>
+  <h2>Jak więc prowadzić mikroszkolenie u nas</h2>
+  <p class="lead">Każdy problem z feedbacku ma prostą odpowiedź.</p>
+  <table>
+    <tr><th>Problem uczestników</th><th>Co robimy inaczej</th></tr>
+    <tr><td>Nowe słownictwo</td><td>Slajd ze słowniczkiem na początku, definicje jednym zdaniem, pytania zawsze mile widziane.</td></tr>
+    <tr><td>Za duże tempo</td><td>Jedno ćwiczenie na raz, po każdym pauza na pytania. Krótsze bloki.</td></tr>
+    <tr><td>Brak planu</td><td>Na początku pokazujemy agendę i na bieżąco zaznaczamy „jesteśmy tutaj”.</td></tr>
+    <tr><td>Problemy z dostępami</td><td>Lista wymaganych uprawnień wysłana z wyprzedzeniem do IT. Konta i dostępy sprawdzone dzień wcześniej.</td></tr>
+    <tr><td>Wspólne czy indywidualne ćwiczenie</td><td>Najpierw wspólne ćwiczenie na jednym przykładzie, potem czas na własny temat.</td></tr>
+    <tr><td>Ogólny mail przygotowawczy</td><td>Konkretne kroki: jakie konta, co zainstalować, co przygotować. Z przykładami, bo przykłady otwierają wyobraźnię.</td></tr>
+  </table>
+  <div class="say"><p><b>Co powiedzieć:</b> „To są lekcje z naszego szkolenia. Zastosuję je, prowadząc spotkanie dla Was.”</p></div>
+</div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-title="Plan 30 dni">
+<div class="inner">
+  <p class="kicker">Propozycja na start</p>
+  <h2>Plan na pierwsze 30 dni</h2>
+  <p class="foot" style="margin-top:-6px">To propozycja autora strony, oparta na wnioskach ze szkolenia. Dostosujcie do realiów zespołu i polityki IT.</p>
+  <div class="grid g2">
+    <div class="card"><span class="pill">Tydzień 1</span><h3>Wyrównanie poziomu</h3><p>Mikroszkolenie (ta prezentacja), wspólny słowniczek, ustalenie, kto ma dostęp do jakich narzędzi. Zgłoszenie do IT listy potrzebnych uprawnień.</p></div>
+    <div class="card"><span class="pill">Tydzień 2</span><h3>Jedno wspólne ćwiczenie</h3><p>Wszyscy robią to samo, np. analiza jednego zestawu dokumentów niewrażliwych, wynik z cytatami i źródłami.</p></div>
+    <div class="card"><span class="pill">Tydzień 3</span><h3>Pierwszy skill zespołu</h3><p>Wybierz powtarzalne zadanie i zapisz je jako skill. Porównajcie wyniki różnych osób.</p></div>
+    <div class="card"><span class="pill">Tydzień 4</span><h3>Nawyk i przegląd</h3><p>Nagrywanie spotkań do wspólnego miejsca, cotygodniowa rutyna z nowym pomysłem, krótki przegląd: co działa, co nie.</p></div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Nie chcę rewolucji. Proponuję cztery małe kroki i regularne sprawdzanie, co działa.”</p></div>
+</div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-title="Jak wytłumaczyć">
+<div class="inner">
+  <p class="kicker">Dla prowadzącego</p>
+  <h2>Jak to wytłumaczyć innym: analogie i odpowiedzi na obiekcje</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Analogie, które zadziałały na szkoleniu</h3>
+      <ul>
+        <li><b>Neo z „Matrixa”:</b> my widzimy interfejs, agent widzi kod. Dlatego radzi sobie z systemami, w których my się gubimy.</li>
+        <li><b>Budowa domu:</b> kiedyś projekt przed budową, dziś tanio postawisz pierwszy dom i zobaczysz, czy pasuje. Ale prawdziwy produkt dalej wymaga planu.</li>
+        <li><b>Wędka:</b> narzędzie dostajesz, ale to, co złowisz, zależy od Ciebie i od Twojego zadania.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Typowe obiekcje</h3>
+      <dl>
+        <dt>„Zabierze nam pracę”</dt><dd>Najbardziej zagrożone są powtarzalne procesy. Wartość zostaje przy ludziach, którzy biorą odpowiedzialność, weryfikują wyniki i potrafią rozmawiać z innymi.</dd>
+        <dt>„AI skasuje dane”</dt><dd>Zaczynamy od uprawnień do odczytu i osobnych kont. Narzędzie pyta o potwierdzenie przed usuwaniem.</dd>
+        <dt>„Nie mam czasu”</dt><dd>Prelegent szacował oszczędność 30–40 minut dziennie, gdy AI tłumaczy nieznany system.</dd>
+        <dt>„Nie znam się”</dt><dd>Zacznij od czatu i jednego własnego zadania.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Jeśli ktoś ma obawy, to bardzo dobrze. Zapiszmy je i odpowiedzmy na każdą konkretnie.”</p></div>
+</div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-title="Ćwiczenie 15 minut">
+<div class="inner">
+  <p class="kicker">Na zakończenie</p>
+  <h2>Ćwiczenie na 15 minut dla zespołu</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3>Wybierz zadanie</h3><p>Powtarzalne i niewrażliwe, np. zebranie danych ze strony do tabeli albo podsumowanie jednego dokumentu.</p></div>
+    <div class="card"><div class="num">2</div><h3>Zadaj ogólne polecenie</h3><p>Zacznij szeroko. Poproś o wynik w pliku i o wskazanie źródeł.</p></div>
+    <div class="card"><div class="num">3</div><h3>Sprawdź i zawęź</h3><p>Zweryfikuj 3 fakty z oryginałem. Dopiero potem poproś o wersję końcową.</p></div>
+  </div>
+  <div class="card dark" style="margin-top:16px"><h3>Pytania do rozmowy po ćwiczeniu</h3>
+    <ul><li>Co AI zrobiło szybciej, niż byśmy zrobili sami?</li><li>Co musieliśmy poprawić ręcznie?</li><li>Co z tego chcemy zapisać jako skill?</li></ul></div>
+  <p class="foot">Opracowano na podstawie transkrypcji szkolenia oraz rundy feedbacku. Transkrypcje powstały automatycznie i mogą zawierać błędy rozpoznawania mowy, dlatego liczby i nazwy warto potwierdzić u prowadzącego.</p>
+  <div class="say"><p><b>Co powiedzieć:</b> „Zróbmy to teraz razem. Piętnaście minut wystarczy, żeby zobaczyć, o co chodzi.”</p></div>
+</div>
+</section>
+
+</div>
+<div class="bar">
+  <button id="prev" aria-label="Poprzedni slajd">← Wstecz</button>
+  <button id="next" aria-label="Następny slajd">Dalej →</button>
+  <span class="count" id="count">1 / 16</span>
+  <div class="prog"><i id="prog"></i></div>
+  <span class="hint">N: podpowiedzi · P: drukuj</span>
+</div>
+</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('section.slide'));
+  var i=0, count=document.getElementById('count'), prog=document.getElementById('prog');
+  function show(n,push){
+    n=Math.max(0,Math.min(slides.length-1,n)); i=n;
+    slides.forEach(function(s,k){s.classList.toggle('active',k===n);s.classList.toggle('past',k<n);if(k===n)s.scrollTop=0;});
+    count.textContent=(n+1)+' / '+slides.length;
+    prog.style.width=((n+1)/slides.length*100)+'%';
+    document.title=slides[n].dataset.title+' · AI w pracy: mikroszkolenie';
+    if(push!==false){try{history.replaceState(null,'','#'+(n+1));}catch(e){}}
+  }
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(i+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='n'||e.key==='N')document.body.classList.toggle('notes');
+    else if(e.key==='p'||e.key==='P')window.print();
+  });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>60)show(i+(d<0?1:-1));x0=null});
+  var h=parseInt((location.hash||'').slice(1),10);
+  show(isNaN(h)?0:h-1,false);
+})();
+</script>
+</body>
+</html>
