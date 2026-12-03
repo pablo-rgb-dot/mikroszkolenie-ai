@@ -28,7 +28,7 @@ body{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:6px}
 .deck{position:fixed;inset:0;display:flex;flex-direction:column;
-  background:radial-gradient(900px 500px at 85% -10%,var(--glow1),transparent 60%),radial-gradient(700px 480px at -5% 110%,var(--glow2),transparent 60%),var(--bg)}
+  background:var(--bg)}
 .stage{flex:1;position:relative;min-height:0}
 section.slide{position:absolute;inset:0;overflow-y:auto;
   padding:clamp(18px,3.6vw,56px) clamp(18px,6vw,96px) 40px;
@@ -42,7 +42,7 @@ h1,h2,h3{margin:0}
 h1{font-size:clamp(34px,6vw,72px);line-height:1.03;letter-spacing:-.03em;font-weight:800}
 h2{font-size:clamp(25px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:780;margin-bottom:.45em}
 h3{font-size:clamp(16px,1.6vw,20px);line-height:1.25;font-weight:700}
-.grad{background:linear-gradient(100deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad{color:var(--a)}
 p,li{font-size:clamp(14.5px,1.4vw,18px);line-height:1.55;color:var(--ink2)}
 p{margin:0 0 .75em}
 .lead{font-size:clamp(16px,1.9vw,23px);color:var(--ink2);max-width:44em;line-height:1.5}
@@ -63,14 +63,14 @@ b,strong{color:var(--ink)}
 .pill.b{background:rgba(255,125,110,.14);border-color:var(--bad);color:var(--bad)}
 .pill.w{background:rgba(255,180,84,.14);border-color:var(--warm);color:var(--warm)}
 .pill.a{background:rgba(138,164,255,.15);border-color:var(--a);color:var(--a)}
-.num{font-size:clamp(30px,4vw,52px);font-weight:800;line-height:1;background:linear-gradient(100deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-size:clamp(30px,4vw,52px);font-weight:800;line-height:1;color:var(--a)}
 /* quotes */
 .q{margin:10px 0 0;padding:12px 14px 10px 16px;border-left:3px solid var(--a);background:var(--qbg);border-radius:0 12px 12px 0}
 .q p{margin:0;font-style:italic;color:var(--ink);font-size:clamp(14px,1.3vw,16.5px);line-height:1.5}
 .q cite{display:block;margin-top:6px;font-size:12.5px;font-style:normal;color:var(--muted);letter-spacing:.01em}
-.q.big{padding:18px 22px 16px 26px;border-left-width:4px;border-radius:0 16px 16px 0;position:relative}
+.q.big{padding:18px 22px 16px 54px;border-left-width:4px;border-radius:0 16px 16px 0;position:relative}
 .q.big p{font-size:clamp(20px,2.7vw,34px);line-height:1.22;font-weight:600;font-style:normal;letter-spacing:-.01em}
-.q.big::before{content:"„";position:absolute;left:-2px;top:-26px;font-size:90px;line-height:1;color:var(--a);opacity:.35;font-weight:800}
+.q.big::before{content:"„";position:absolute;left:12px;top:-6px;font-size:72px;line-height:1;color:var(--a);opacity:.35;font-weight:800}
 .q.big cite{font-size:13.5px;margin-top:10px}
 .q.warm{border-color:var(--warm)} .q.bad{border-color:var(--bad)} .q.good{border-color:var(--a2)}
 /* details as cards */
@@ -91,7 +91,7 @@ details.card .body>.q:first-child{margin-top:0}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:6px 0 14px}
 .seg button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:10px;font-weight:650;font-size:clamp(13px,1.2vw,15px)}
 .seg button:hover{color:var(--ink)}
-.seg button[aria-selected="true"]{background:linear-gradient(100deg,var(--a),var(--a2));color:#06102a}
+.seg button[aria-selected="true"]{background:var(--a);color:#06102a}
 [role=tabpanel][hidden]{display:none}
 [role=tabpanel]{animation:fade .35s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -124,7 +124,7 @@ body.notes .say{display:block}
 .chk-row label p{margin:0;font-size:clamp(13.5px,1.25vw,15.5px);color:var(--muted)}
 .meter{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
 .meter .track{flex:1;height:8px;border-radius:8px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
-.meter .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.meter .track i{display:block;height:100%;width:0;background:var(--a);transition:width .4s}
 .meter span{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);min-width:110px;text-align:right}
 /* dots 9/22 */
 .dots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -142,12 +142,12 @@ body.notes .say{display:block}
 .time{font-size:clamp(38px,6vw,68px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:3.4em}
 .btn{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 16px;font-weight:650}
 .btn:hover{border-color:var(--a)}
-.btn.p{background:linear-gradient(100deg,var(--a),var(--a2));color:#06102a;border-color:transparent}
+.btn.p{background:var(--a);color:#06102a;border-color:transparent}
 /* cover */
 .cover{min-height:100%;display:flex;align-items:center}
 .cover h1{max-width:13em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
-.cta{display:inline-flex;gap:10px;align-items:center;margin-top:18px;padding:12px 22px;border-radius:14px;border:0;background:linear-gradient(100deg,var(--a),var(--a2));color:#06102a;font-weight:750;font-size:16px}
+.cta{display:inline-flex;gap:10px;align-items:center;margin-top:18px;padding:12px 22px;border-radius:14px;border:0;background:var(--a);color:#06102a;font-weight:750;font-size:16px}
 .cta:hover{filter:brightness(1.08)}
 /* bottom bar */
 .bar{display:flex;align-items:center;gap:10px;padding:10px clamp(12px,3vw,28px);background:rgba(10,15,31,.0);border-top:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;color:var(--muted)}
@@ -155,7 +155,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
 .bar button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 12px}
 .bar button:hover{border-color:var(--a)}
 .prog{flex:1;height:5px;background:var(--card2);border-radius:5px;overflow:hidden;min-width:40px}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .35s}
+.prog i{display:block;height:100%;width:0;background:var(--a);transition:width .35s}
 .count{min-width:62px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hint{display:none;margin-left:6px}
 @media(min-width:1000px){.hint{display:inline}}
@@ -176,7 +176,11 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
   [role=tabpanel][hidden]{display:block!important}
   @page{size:297mm 210mm;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  section.slide{break-inside:avoid;padding:14mm 16mm}
+  section.slide{break-inside:avoid;padding:10mm 14mm;height:210mm;min-height:0;overflow:hidden}
+  section.slide .inner{zoom:.95}
+  *{animation:none!important;transition:none!important}
+  [role=tabpanel]{opacity:1!important}
+  .cover{min-height:0}
   section.slide:last-child{page-break-after:auto}
   .say{display:none!important}
   .btn[data-expand],.search,.cta,.cover .foot,.hintline{display:none}
@@ -194,11 +198,11 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
 <div class="inner cover"><div>
   <p class="kicker">Mikroszkolenie dla zespołu · ok. 30 minut</p>
   <h1>AI w pracy: co zabrać ze szkolenia i <span class="grad">jak to wytłumaczyć innym</span></h1>
-  <p class="lead" style="margin-top:18px">Pięć wniosków, trzy pułapki i plan na pierwsze 30 dni. Każdy wniosek ma pod spodem cytat z nagrania, więc widać, skąd się wziął.</p>
+  <p class="lead" style="margin-top:18px">Pięć wniosków, zasady bezpiecznej pracy i plan na pierwsze 30 dni. Przy każdej myśli jest cytat z nagrania, więc widać, skąd się wzięła.</p>
   <div class="chips"><span class="pill a">Wnioski z 2 części szkolenia</span><span class="pill g">Feedback uczestników</span><span class="pill w">Plan na 30 dni</span></div>
   <button class="cta" data-go="next">Zaczynamy →</button>
   <p class="foot">Sterowanie: <kbd>←</kbd> <kbd>→</kbd> slajdy · <kbd>G</kbd> spis slajdów · <kbd>N</kbd> podpowiedzi „co powiedzieć” · <kbd>P</kbd> druk. Kliknięcie w kartę z plusem pokazuje cytat. Cytaty pochodzą z automatycznych transkrypcji, z drobnymi korektami oczywistych błędów rozpoznawania mowy.</p>
-  <div class="say"><p><b>Co powiedzieć:</b> „Byliśmy na szkoleniu z AI. Nie będę streszczać go godzina po godzinie. Pokażę pięć rzeczy, które realnie zmieniają pracę, trzy pułapki i co proponuję zrobić u nas. Przy każdej myśli zobaczycie cytat z nagrania.”</p></div>
+  <div class="say"><p><b>Co powiedzieć:</b> „Byliśmy na szkoleniu z AI. Nie będę streszczać go godzina po godzinie. Pokażę pięć rzeczy, które realnie zmieniają pracę, zasady bezpieczeństwa i co proponuję zrobić u nas. Przy każdej myśli zobaczycie cytat z nagrania.”</p></div>
 </div></div>
 </section>
 
@@ -257,7 +261,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
     </div>
     <div role="tabpanel" id="t1"><div class="grid g2">
       <div class="card"><h3>Do czego</h3><ul><li>Rozmowa, pisanie, analiza wgranych plików, pomysły, polecenia głosowe.</li><li>Widzi to, co mu wgrasz lub podłączysz.</li></ul><span class="pill g">Najprostszy start</span></div>
-      <div><blockquote class="q good" style="margin-top:0"><p>„Do tej pory miałem głównie styczność z czatem. Gdy się ma tak zamknięty umysł, to dopiero jak zobaczysz na przykładach, to się otwiera, co to może zrobić.”</p><cite>Uczestnik, feedback</cite></blockquote></div>
+      <div><blockquote class="q good" style="margin-top:0"><p>„Dopiero jak zobaczysz się na przykładach, to dopiero się otwiera, co to może zrobić.”</p><cite>Uczestnik, który znał dotąd tylko czat, feedback</cite></blockquote></div>
     </div></div>
     <div role="tabpanel" id="t2" hidden><div class="grid g2">
       <div class="card"><h3>Do czego</h3><ul><li>Pobieranie danych ze stron do Excela.</li><li>Obsługa systemu, którego nie znasz: CRM, ERP, dziennik elektroniczny.</li><li>Widzi tylko karty, które mu wskażesz.</li></ul><span class="pill w">Sesja jest tymczasowa</span></div>
@@ -286,7 +290,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
         <li>Modele uczą się na tych samych miliardach dokumentów, więc każdy dostaje podobne odpowiedzi. Przewagę dają dane, które ma tylko firma.</li>
         <li>Prelegent powołał się na badania Deloitte: <b>ok. 60% wiedzy odchodzi z firmy razem z człowiekiem</b> <span class="pill w">słowa prelegenta, sprzed kilku lat, do weryfikacji</span></li>
       </ul>
-      <blockquote class="q warm"><p>„Nie dlatego, że ich zwalniają, że AI ich wyrzuca, tylko dlatego, że mają emeryturę.”</p><cite>Prowadzący o doświadczonych inżynierach, których wiedzę nagrano, część 1</cite></blockquote>
+      <blockquote class="q warm"><p>„Nie dlatego, że ich są zwalniani, że AI ich wyrzuca, tylko dlatego, że mają emeryturę.”</p><cite>Prowadzący o doświadczonych inżynierach, których wiedzę nagrano, część 1</cite></blockquote>
     </div>
     <div class="card">
       <h3>Jak zacząć u nas</h3>
@@ -425,7 +429,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
     </div></div>
     <div role="tabpanel" id="r3" hidden><div class="grid g2">
       <div class="card"><h3>Najlepsze z obu</h3><p>MCP łączy bazę RAG z Claude. Rozmawiasz tylko o danych firmy, ale możesz robić rzeczy, których RAG sam nie zrobi, np. prezentację albo aplikację.</p></div>
-      <blockquote class="q" style="margin-top:0"><p>„Podłączyć MCP z tego RAG-a do waszego Claude’a, bo wtedy w Claudzie również rozmawiacie tylko o danych waszej firmy, ale po pierwsze są monitorowane, a po drugie robisz rzeczy, których nie możesz zrobić na RAG-u.”</p><cite>Prowadzący, część 1</cite></blockquote>
+      <blockquote class="q" style="margin-top:0"><p>„Podłączyć MCP z tego RAG-a do waszego Claude’a, bo wtedy w Claudzie również rozmawiacie tylko o danych twojej firmy, ale po pierwsze są monitorowane, a po drugie robisz rzeczy, których nie możesz zrobić na RAG-u.”</p><cite>Prowadzący, część 1</cite></blockquote>
     </div></div>
   </div>
   <div class="say"><p><b>Co powiedzieć:</b> „RAG to bibliotekarz między AI a naszymi dokumentami. Pokazuje, skąd wziął informację, i pilnuje, kto do jakiego regału ma dostęp.”</p></div>
@@ -472,7 +476,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
     <div class="card good" data-k="good"><span class="pill g">Działało</span><h3 style="margin-top:8px">Pierwsze konektory poszły sprawnie</h3><blockquote class="q good"><p>„Konektory dzisiaj zrobiłam pierwszy raz tak naprawdę, więc idzie to sprawnie.”</p><cite>Uczestniczka</cite></blockquote></div>
     <div class="card good" data-k="good"><span class="pill g">Działało</span><h3 style="margin-top:8px">Widać kierunek rozwoju</h3><blockquote class="q good"><p>„Szkolenie pozwoliło zrozumieć, do czego to narzędzie, w jakim kierunku w ogóle idziemy i w jakim warto się rozwijać.”</p><cite>Uczestniczka</cite></blockquote></div>
     <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Słownictwo i skróty</h3><blockquote class="q bad"><p>„Dla mnie osobiście na początku to nazewnictwo było taką barierą, która trochę przeszkadzała.”</p><cite>Uczestnik</cite></blockquote></div>
-    <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Tempo</h3><blockquote class="q bad"><p>„Uda mi się troszeczkę nadgonić i już jest kolejny temat. Za szybko, na pewno jak na pierwszy raz.”</p><cite>Uczestniczka</cite></blockquote></div>
+    <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Tempo</h3><blockquote class="q bad"><p>„Uda mi się troszeczkę nadgonić i już jest kolejny temat, więc troszeczkę za szybko, na pewno jak na pierwszy raz.”</p><cite>Uczestniczka</cite></blockquote></div>
     <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Brak planu ramowego</h3><blockquote class="q bad"><p>„Zabrakło mi takiego planu ramowego, żeby zerknąć, co mamy zrobić akurat w tym momencie.”</p><cite>Uczestnik</cite></blockquote></div>
     <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Dostępy i uprawnienia IT</h3><blockquote class="q bad"><p>„Można było przewidzieć pewną listę rzeczy, do których powinniśmy mieć dostęp. Wtedy moglibyśmy się skontaktować z naszymi działami IT.”</p><cite>Uczestnik</cite></blockquote></div>
     <div class="card bad" data-k="bad"><span class="pill b">Przeszkadzało</span><h3 style="margin-top:8px">Tokeny i sekrety</h3><blockquote class="q bad"><p>„Potrzebowałem jakichś tokenów do API i tutaj się odciąłem, a później już nie dogoniłem.”</p><cite>Uczestnik</cite></blockquote></div>
@@ -554,7 +558,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
     </div>
     <div class="grid" style="align-content:start">
       <h3>Typowe obiekcje</h3>
-      <details class="card"><summary><span class="sum-t"><h3>„Zabierze nam pracę”</h3></span></summary><div class="body"><p>Zagrożone są powtarzalne procesy. Wartość zostaje przy ludziach, którzy biorą odpowiedzialność i rozmawiają z innymi.</p><blockquote class="q"><p>„Odpowiedzialność się kupuje. Nie technologia jest blokerem, tylko prawo będzie blokerem.”</p><cite>Prowadzący, część 1</cite></blockquote></div></details>
+      <details class="card"><summary><span class="sum-t"><h3>„Zabierze nam pracę”</h3></span></summary><div class="body"><p>Zagrożone są powtarzalne procesy. Wartość zostaje przy ludziach, którzy biorą odpowiedzialność i rozmawiają z innymi.</p><blockquote class="q"><p>„To nie technologia jest blokerem, tylko prawo będzie blokerem.”</p><cite>Prowadzący, część 1</cite></blockquote></div></details>
       <details class="card"><summary><span class="sum-t"><h3>„AI skasuje dane”</h3></span></summary><div class="body"><p>Zaczynamy od uprawnień do odczytu i osobnych kont.</p><blockquote class="q"><p>„Kilka razy ci powie: a czy na pewno mam skasować?”</p><cite>Prowadzący o wbudowanych zabezpieczeniach Claude, część 1</cite></blockquote></div></details>
       <details class="card"><summary><span class="sum-t"><h3>„Nie mam czasu”</h3></span></summary><div class="body"><p>Szacunek prowadzącego, nie pomiar. Warto sprawdzić u siebie.</p><blockquote class="q"><p>„Trzydzieści, czterdzieści minut dziennie zaoszczędzone w ten sposób.”</p><cite>Prowadzący, część 1</cite></blockquote></div></details>
       <details class="card"><summary><span class="sum-t"><h3>„Nie znam się”</h3></span></summary><div class="body"><p>Zacznij od czatu i jednego własnego zadania.</p><blockquote class="q"><p>„Ja też wiele programów w ogóle nie rozumiem.”</p><cite>Prowadzący, część 1</cite></blockquote></div></details>
@@ -581,7 +585,7 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Pytania do rozmowy po ćwiczeniu</h3><ul><li>Co AI zrobiło szybciej, niż byśmy zrobili sami?</li><li>Co musieliśmy poprawić ręcznie?</li><li>Co z tego chcemy zapisać jako skill?</li></ul></div>
-    <blockquote class="q big" style="margin:0"><p>Zrób po prostu, a jeśli nie wyjdzie, zapytaj, dlaczego nie wyszło.</p><cite>Prowadzący, część 1 (skrócone)</cite></blockquote>
+    <blockquote class="q big" style="margin:0"><p>Jak ludzie mnie pytają, czy można zrobić to, czy można zrobić tamto, zrób po prostu.</p><cite>Prowadzący, część 1</cite></blockquote>
   </div>
   <p class="foot">Opracowano na podstawie transkrypcji szkolenia i rundy feedbacku. Transkrypcje powstały automatycznie i mogą zawierać błędy rozpoznawania mowy, dlatego liczby i nazwy warto potwierdzić u prowadzącego. Nazwę klienta z przykładu o inżynierach pominięto celowo.</p>
   <div class="say"><p><b>Co powiedzieć:</b> „Zróbmy to teraz razem. Piętnaście minut wystarczy, żeby zobaczyć, o co chodzi.”</p></div>
@@ -689,7 +693,22 @@ html[data-theme="light"] .bar{background:rgba(255,255,255,.6)}
   var x0=null,y0=null;
   document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)show(i+(dx<0?1:-1));x0=null});
-  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true;d.style.display=''});root.dataset.theme='light';document.querySelectorAll('#fgrid .card').forEach(function(c){c.style.display=''})});
+  var saved=null;
+  window.addEventListener('beforeprint',function(){
+    saved={theme:root.dataset.theme,open:[].map.call(document.querySelectorAll('details'),function(d){return d.open}),hid:[].map.call(document.querySelectorAll('[role=tabpanel]'),function(p){return p.hidden})};
+    document.querySelectorAll('details').forEach(function(d){d.open=true;d.style.display=''});
+    document.querySelectorAll('[role=tabpanel]').forEach(function(p){p.hidden=false});
+    document.querySelectorAll('#fgrid .card').forEach(function(c){c.style.display=''});
+    root.dataset.theme='light';
+    /* dopasuj skalę każdego slajdu do jednej strony A4 (poziomo) */
+    slides.forEach(function(s){var inn=s.querySelector('.inner');inn.style.zoom='';inn.style.width='1017px';
+      var h=inn.getBoundingClientRect().height;inn.style.width='';
+      inn.style.zoom=Math.min(.95,(718*.93)/h).toFixed(3)});
+  });
+  window.addEventListener('afterprint',function(){if(!saved)return;root.dataset.theme=saved.theme;
+    document.querySelectorAll('details').forEach(function(d,k){d.open=saved.open[k]});
+    document.querySelectorAll('[role=tabpanel]').forEach(function(p,k){p.hidden=saved.hid[k]});
+    slides.forEach(function(s){s.querySelector('.inner').style.zoom=''});saved=null});
   if(/[?&]print/.test(location.search))window.dispatchEvent(new Event('beforeprint'));
   var h=parseInt((location.hash||'').slice(1),10);
   show(isNaN(h)?0:h-1,false);
